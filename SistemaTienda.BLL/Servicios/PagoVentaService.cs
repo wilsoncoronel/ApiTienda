@@ -19,16 +19,47 @@ namespace SistemaTienda.BLL.Servicios
             _mapper = mapper;
         }
 
-        public async Task<PagoVentaCompletoDTO> PagoVenta(int idVenta)
+        public async Task<List<PagoVentaCompletoDTO>> PagoVenta(int idVenta)
         {
-            var pago = await QueryPagos()
-                .Where(pag => pag.IdVenta == idVenta)
-                .FirstOrDefaultAsync();
-
-            if (pago == null)
-                throw new NotFoundException("Pago de venta no encontrado");
-
-            return MapPagoCompleto(pago);
+            return await _context.TbVenPagoVenta
+                .AsNoTracking()
+                .Where(p => p.IdVenta == idVenta)
+                .OrderByDescending(p => p.FechaCreacion)
+                .Select(p => new PagoVentaCompletoDTO
+                {
+                    Id = p.Id,
+                    TotalVenta = p.TotalVenta,
+                    TotalPagado = p.TotalPagado,
+                    SaldoPendiente = p.SaldoPendiente,
+                    IdEstadoPago = p.IdEstadoPago,
+                    Nota = p.Nota,
+                    FechaCreacion = p.FechaCreacion,
+                    FechaPago = p.FechaPago,
+                    EstadosPagoDTO = new EstadosPagoDTO
+                    {
+                        Id = p.IdEstadoPagoNavigation.Id,
+                        Nombre = p.IdEstadoPagoNavigation.Nombre
+                    },
+                    DetallesPago = p.TbVenDetallePagos
+                        .Select(d => new DetallesPagoVentaCompletoDTO
+                        {
+                            Id = d.Id,
+                            IdPagoVenta = d.IdPagoVenta,
+                            IdTipoPago = d.IdTipoPago,
+                            Valor = d.Valor,
+                            NumeroComprobante = d.NumeroComprobante,
+                            FechaPago = d.FechaPago,
+                            Nota = d.Nota,
+                            Estado = d.Estado,
+                            TipoPagoDTO = new TipoPagoDTO
+                            {
+                                Id = d.IdTipoPagoNavigation.Id,
+                                Nombre = d.IdTipoPagoNavigation.Nombre
+                            }
+                        })
+                        .ToList()
+                })
+                .ToListAsync();
         }
 
         public async Task<int> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
