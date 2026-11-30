@@ -13,6 +13,7 @@ namespace SistemaTienda.DTO
         public string Documento { get; set; }
         public DateTime FechaCompra { get; set; }
         public DateTime FechaCreacion { get; set; }
+        public decimal TotalVenta { get; set; }
         public int IdEstado { get; set; }
         public EstadoVentaDTO EstadoVenta { get; set; }
         public bool EstadoVisual { get; set; }

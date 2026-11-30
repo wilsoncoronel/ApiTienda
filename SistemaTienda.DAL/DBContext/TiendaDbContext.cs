@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
-
 using SistemaTienda.Model;
 namespace SistemaTienda.DAL.DBContext;
 
@@ -126,9 +125,7 @@ public partial class TiendaDbContext : DbContext
 
     public virtual DbSet<TbVenta> TbVentas { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=DESKTOP-QO2URC6\\SQLEXPRESS;Database=TiendaDb;User Id=sa;Password=wili199308; TrustServerCertificate=True;");
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) { }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -879,6 +876,8 @@ public partial class TiendaDbContext : DbContext
 
         modelBuilder.Entity<TbVenPagoVenta>(entity =>
         {
+            entity.HasIndex(e => e.IdVenta, "UQ_TbVenPagoVenta_IdVenta").IsUnique();
+
             entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
             entity.Property(e => e.FechaPago).HasColumnType("datetime");
             entity.Property(e => e.Nota).HasMaxLength(500);
@@ -891,8 +890,8 @@ public partial class TiendaDbContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_TbVenPagoVenta_TbVentEstadosPago");
 
-            entity.HasOne(d => d.IdVentaNavigation).WithMany(p => p.TbVenPagoVenta)
-                .HasForeignKey(d => d.IdVenta)
+            entity.HasOne(d => d.IdVentaNavigation).WithOne(p => p.TbVenPagoVentum)
+                .HasForeignKey<TbVenPagoVenta>(d => d.IdVenta)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_TbVenPagoVenta_TbVentas");
         });

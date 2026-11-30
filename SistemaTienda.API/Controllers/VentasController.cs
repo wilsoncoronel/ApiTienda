@@ -11,10 +11,12 @@ namespace SistemaTienda.API.Controllers
     public class VentasController : ControllerBase
     {
         private readonly IVentaService _ventasService;
+        private readonly IPagoVentaService _pagoVentaService;
 
-        public VentasController(IVentaService ventasService)
+        public VentasController(IVentaService ventasService, IPagoVentaService pagoVentaService)
         {
             this._ventasService = ventasService;
+            this._pagoVentaService = pagoVentaService;
         }
 
         [HttpPost]
@@ -33,9 +35,14 @@ namespace SistemaTienda.API.Controllers
         public async Task<IActionResult> EditarVenta(VentaEditarDTO ventaEditarDto)
         {
             var resp = new Response<bool>();
+            var pagoAnterior = await _pagoVentaService.PagoVenta(ventaEditarDto.Id);
+            var aumentoTotal = pagoAnterior != null && ventaEditarDto.TotalVenta > pagoAnterior.TotalVenta;
+
             resp.status = true;
             resp.Value = await this._ventasService.EditarVenta(ventaEditarDto); // Simulación de ID de compra registrada
-            resp.msg = "Venta ediatada correctamente";
+            resp.msg = aumentoTotal
+                ? "Venta modificada correctamente, se recomienda completar la venta con el pago correspondiente!!"
+                : "Venta modificada correctamente";
             return Ok(resp);
         }
 

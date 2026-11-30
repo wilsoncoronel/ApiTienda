@@ -274,10 +274,32 @@ namespace SistemaTienda.BLL.Servicios
                 var tbVenta = await _tiendaDbContext.TbVentas
                     .Include(v => v.IdEstadoVentaNavigation)
                     .Include(v => v.TbVenDetalleVenta)
+                    .Include(v => v.TbVenPagoVentum)
+                        .ThenInclude(p => p!.IdEstadoPagoNavigation)
+                    .Include(v => v.TbVenPagoVentum)
+                        .ThenInclude(p => p!.TbVenDetallePagos)
                     .FirstOrDefaultAsync(v => v.Id == ventaDto.Id);
 
                 if (tbVenta == null)
                     throw new NotFoundException("Venta no encontrada");
+
+                if (ventaDto.TotalVenta < 0)
+                    throw new ConflictException("El total de la venta no puede ser negativo");
+
+                var pago = tbVenta.TbVenPagoVentum;
+                if (pago != null)
+                {
+                    var nombreEstadoPago = pago.IdEstadoPagoNavigation.Nombre;
+                    if (nombreEstadoPago.Equals("pagado", StringComparison.OrdinalIgnoreCase))
+                        throw new ConflictException("No se puede editar una venta con el pago en estado pagado");
+
+                    var tieneDetallesPagoActivos = pago.TbVenDetallePagos.Any(d => d.Estado);
+                    if (ventaDto.TotalVenta < pago.TotalVenta && tieneDetallesPagoActivos)
+                    {
+                        throw new ConflictException(
+                            "No se puede reducir el total de una venta que ya tiene pagos. Se recomienda anular la venta y crear una nueva");
+                    }
+                }
 
                 var transRev = await _tiendaDbContext.TbInvTransacciones
                     .FirstOrDefaultAsync(t => t.Nombre.ToLower() == "reversion venta");
@@ -336,6 +358,25 @@ namespace SistemaTienda.BLL.Servicios
                                    e.Nombre.ToLower() == "reversada");
                 if (estadoReversado && transRev != null)
                     tbVenta.IdTransaccion = transRev.Id;
+
+                if (pago != null)
+                {
+                    var totalPagado = pago.TbVenDetallePagos
+                        .Where(d => d.Estado)
+                        .Sum(d => d.Valor);
+
+                    if (totalPagado > ventaDto.TotalVenta)
+                        throw new ConflictException("El total pagado no puede superar el total de la venta");
+
+                    pago.TotalVenta = ventaDto.TotalVenta;
+                    pago.TotalPagado = totalPagado;
+                    pago.SaldoPendiente = ventaDto.TotalVenta - totalPagado;
+                    pago.IdEstadoPago = (await ObtenerEstadoPagoAsync(
+                        ObtenerNombreEstadoPago(totalPagado, ventaDto.TotalVenta))).Id;
+                    pago.FechaPago = totalPagado == ventaDto.TotalVenta
+                        ? pago.FechaPago ?? DateTime.Now
+                        : null;
+                }
 
                 movimiento.Referencia = tbVenta.Documento ?? referenciaAnterior;
                 await _tiendaDbContext.SaveChangesAsync();
@@ -433,97 +474,99 @@ namespace SistemaTienda.BLL.Servicios
         {
             //Cargar venta por id
             var tbVenta = await _tiendaDbContext.TbVentas
-                .Include(v => v.TbVenPagoVenta)
-                    .ThenInclude(p => p.TbVenDetallePagos)
-                .FirstOrDefaultAsync(v => v.Id == id && v.Documento == documento);
-            if (tbVenta == null) throw new NotFoundException("Venta no encontrada");
-            if (string.IsNullOrWhiteSpace(tbVenta.Documento)) throw new Exception("Documento de la venta inválido");
+                 .Include(v => v.TbVenPagoVentum)
+                     .ThenInclude(p => p.TbVenDetallePagos)
+                 .FirstOrDefaultAsync(v => v.Id == id && v.Documento == documento);
+             if (tbVenta == null) throw new NotFoundException("Venta no encontrada");
+             if (string.IsNullOrWhiteSpace(tbVenta.Documento)) throw new Exception("Documento de la venta inválido");
 
-            // Buscar transacción de reversión
-            var transRev = await _tiendaDbContext.TbInvTransacciones
-                .FirstOrDefaultAsync(t => t.Nombre.ToLower() == "reversion venta");
-            if (transRev == null) throw new NotFoundException("No existe la transacción 'Reversion Venta'");
+             // Buscar transacción de reversión
+             var transRev = await _tiendaDbContext.TbInvTransacciones
+                 .FirstOrDefaultAsync(t => t.Nombre.ToLower() == "reversion venta");
+             if (transRev == null) throw new NotFoundException("No existe la transacción 'Reversion Venta'");
 
-            var estadoReversada = await _tiendaDbContext.TbVenEstadosVentas
-                .FirstOrDefaultAsync(e => e.Nombre.ToLower() == "reversada");
-            if (estadoReversada == null)
-                throw new NotFoundException("No existe el estado de venta 'Reversada'");
+             var estadoReversada = await _tiendaDbContext.TbVenEstadosVentas
+                 .FirstOrDefaultAsync(e => e.Nombre.ToLower() == "reversada");
+             if (estadoReversada == null)
+                 throw new NotFoundException("No existe el estado de venta 'Reversada'");
 
-            // Verificar si la venta ya está reversada
-            if (tbVenta.IdTransaccion.HasValue && tbVenta.IdTransaccion.Value == transRev.Id)
-                throw new ConflictException("Venta ya reversada");
+             // Verificar si la venta ya está reversada
+             if (tbVenta.IdTransaccion.HasValue && tbVenta.IdTransaccion.Value == transRev.Id)
+                 throw new ConflictException("Venta ya reversada");
 
-            // La venta debe tener una transacción origen conocida
-            if (!tbVenta.IdTransaccion.HasValue)
-                throw new ConflictException("La venta no tiene transacción de origen para reversión");
+             // La venta debe tener una transacción origen conocida
+             if (!tbVenta.IdTransaccion.HasValue)
+                 throw new ConflictException("La venta no tiene transacción de origen para reversión");
 
-            // Buscar movimiento origen por referencia exacta, evitando movimientos que ya sean reversiones
-            var movimientoOrigen = await _tiendaDbContext.TbInvMovimientos
-                .Include(m => m.TbInvConsumoLotes)
-                .Where(m => m.Referencia == tbVenta.Documento && m.IdTransaccionInventario != transRev.Id)
-                .OrderByDescending(m => m.Id)
-                .FirstOrDefaultAsync();
+             // Buscar movimiento origen por referencia exacta, evitando movimientos que ya sean reversiones
+             var movimientoOrigen = await _tiendaDbContext.TbInvMovimientos
+                 .Include(m => m.TbInvConsumoLotes)
+                 .Where(m => m.Referencia == tbVenta.Documento && m.IdTransaccionInventario != transRev.Id)
+                 .OrderByDescending(m => m.Id)
+                 .FirstOrDefaultAsync();
 
-            if (movimientoOrigen == null) throw new NotFoundException("Movimiento origen no encontrado para la venta");
+             if (movimientoOrigen == null) throw new NotFoundException("Movimiento origen no encontrado para la venta");
 
-            var consumosActivos = movimientoOrigen.TbInvConsumoLotes
-                .Where(c => c.Estado == true)
-                .ToList();
-            if (consumosActivos.Count == 0)
-                throw new ConflictException("La venta ya fue reversada");
+             var consumosActivos = movimientoOrigen.TbInvConsumoLotes
+                 .Where(c => c.Estado == true)
+                 .ToList();
+             if (consumosActivos.Count == 0)
+                 throw new ConflictException("La venta ya fue reversada");
 
-            using var transaction = await _tiendaDbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-            try
-            {
-                // Crear movimiento de reversión
-                var movimientoReversion = await CrearMovimientoInventarioAsync(transRev.Id, $"Reversión de venta {tbVenta.Documento} (mov {movimientoOrigen.Id})", movimientoOrigen.Id);
+             using var transaction = await _tiendaDbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+             try
+             {
+                 // Crear movimiento de reversión
+                 var movimientoReversion = await CrearMovimientoInventarioAsync(transRev.Id, $"Reversión de venta {tbVenta.Documento} (mov {movimientoOrigen.Id})", movimientoOrigen.Id);
 
-                // Procesar consumos del movimiento origen
-                foreach (var consumo in consumosActivos)
-                {
-                    var lote = await _tiendaDbContext.TbInvLotes.FirstOrDefaultAsync(l => l.Id == consumo.IdLote);
-                    if (lote == null)
-                    {
-                        await transaction.RollbackAsync();
-                        throw new NotFoundException($"Lote no encontrado para IdLote {consumo.IdLote}");
-                    }
+                 // Procesar consumos del movimiento origen
+                 foreach (var consumo in consumosActivos)
+                 {
+                     var lote = await _tiendaDbContext.TbInvLotes.FirstOrDefaultAsync(l => l.Id == consumo.IdLote);
+                     if (lote == null)
+                     {
+                         await transaction.RollbackAsync();
+                         throw new NotFoundException($"Lote no encontrado para IdLote {consumo.IdLote}");
+                     }
 
-                    lote.StockDisponible += consumo.Cantidad;
-                    _tiendaDbContext.TbInvLotes.Update(lote);
+                     lote.StockDisponible += consumo.Cantidad;
+                     _tiendaDbContext.TbInvLotes.Update(lote);
 
-                    consumo.Estado = false;
-                    _tiendaDbContext.TbInvConsumoLotes.Update(consumo);
-                }
+                     consumo.Estado = false;
+                     _tiendaDbContext.TbInvConsumoLotes.Update(consumo);
+                 }
 
-                var pago = tbVenta.TbVenPagoVenta.FirstOrDefault();
-                if (pago != null)
-                {
-                    foreach (var detallePago in pago.TbVenDetallePagos.Where(d => d.Estado))
-                        detallePago.Estado = false;
+                 var pago = tbVenta.TbVenPagoVentum;
 
-                    pago.TotalPagado = 0;
-                    pago.SaldoPendiente = pago.TotalVenta;
-                    pago.IdEstadoPago = await _tiendaDbContext.TbVentEstadosPagos
-                        .Where(e => e.Estado && e.Nombre.ToLower() == "pendiente")
-                        .Select(e => e.Id)
-                        .FirstOrDefaultAsync();
-                    pago.FechaPago = null;
-                }
+                 if (pago != null)
+                 {
+                     foreach (var detallePago in pago.TbVenDetallePagos.Where(d => d.Estado))
+                         detallePago.Estado = false;
 
-                // Actualizar la venta para indicar que ahora está asociada a la transacción de reversión
-                tbVenta.IdTransaccion = transRev.Id;
-                tbVenta.IdEstadoVenta = estadoReversada.Id;
-                _tiendaDbContext.TbVentas.Update(tbVenta);
+                     pago.TotalPagado = 0;
+                     pago.SaldoPendiente = pago.TotalVenta;
+                     pago.IdEstadoPago = await _tiendaDbContext.TbVentEstadosPagos
+                         .Where(e => e.Estado && e.Nombre.ToLower() == "pendiente")
+                         .Select(e => e.Id)
+                         .FirstOrDefaultAsync();
+                     pago.FechaPago = null;
+                 }
 
-                await _tiendaDbContext.SaveChangesAsync();
-                await transaction.CommitAsync();
-                return true;
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+                 // Actualizar la venta para indicar que ahora está asociada a la transacción de reversión
+                 tbVenta.IdTransaccion = transRev.Id;
+                 tbVenta.IdEstadoVenta = estadoReversada.Id;
+                 _tiendaDbContext.TbVentas.Update(tbVenta);
+
+                 await _tiendaDbContext.SaveChangesAsync();
+                 await transaction.CommitAsync();
+                 return true;
+             }
+             catch
+             {
+                 await transaction.RollbackAsync();
+                 throw;
+             }
+            return true;
         }
     }
 }

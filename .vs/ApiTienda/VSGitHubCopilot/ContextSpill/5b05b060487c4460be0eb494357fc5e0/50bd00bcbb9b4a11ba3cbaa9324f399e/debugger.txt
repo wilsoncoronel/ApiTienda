@@ -1,0 +1,213 @@
+﻿## PROCESSES
+Currently debugging:
+- SistemaTienda.API.exe (PID: 37764)
+
+## EXCEPTION
+Exception Type: System.NullReferenceException
+Exception Message: Object reference not set to an instance of an object.
+Piece of code that has the exception:
+```csharp C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.Utility\Mapeos.cs
+237:         public InventarioLoteDTO MapeoDetalleConsumosTbADetalleConsumosDto(TbInvConsumoLote detalleInvTb)
+238:         {
+239:             return new InventarioLoteDTO
+240:             {
+241:                 Id = detalleInvTb.Id,
+242:                 IdArticulo = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Id,
+243:                 StockDisponible = detalleInvTb.Cantidad,
+244:                 ArticuloDTO = new ArticuloMinDTO
+245:                 {
+246:                     Id = detalleInvTb.IdDetalleVentaNavigation.IdArticulo,
+247:                     Nombre = $"{detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.UnidadValor}",
+248:                     Descripcion = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Descripcion,
+249:                     ArticulosImpuestosDTO = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.TbComArticulosImpuestos.Select(ai => new ArticuloImpuestoDTO
+250:                     {
+251:                         Id = ai.Id,
+252:                         IdArticulo = ai.IdArticulo,
+253:                         IdImpuesto = ai.IdImpuesto,
+254:                         Estado = ai.Estado,
+255:                         ImpuestoDTO = new ImpuestoDTO
+256:                         {
+257:                             Id = ai.IdImpuestoNavigation.Id,
+258:                             Nombre = ai.IdImpuestoNavigation.Nombre,
+259:                             IdTipoCalculo = ai.IdImpuestoNavigation.IdTipoCalculo,
+260:                             TipoImpuestoDTO = new TipoImpuestoDTO
+261:                             {
+262:                                 Id = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.Id,
+263:                                 TipoCalculo = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.TipoCalculo,
+264:                                 Estado = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.Estado,
+265:                                 EstadoVisual = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.EstadoVisual,
+266:                             },
+267:                             Valor = ai.IdImpuestoNavigation.Valor
+268:                         }
+269:                     }).ToList(),
+270: 
+271:                     Papeleria = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Papeleria,
+272:                 },
+273:                 CostoUnitario = detalleInvTb.PrecioUnitario,
+274:                 FechaExpiracion = detalleInvTb.IdLoteNavigation.FechaExpiracion ?? null,
+275:                 Codigo = detalleInvTb.IdLoteNavigation.Codigo ?? "SIN CODIGO",
+276:                 FechaIngreso = detalleInvTb.IdLoteNavigation.FechaIngreso ?? null,
+277:                 NumeroLote = detalleInvTb.IdLoteNavigation.NumeroLote ?? null,
+278:                 StockMinimo = detalleInvTb.Cantidad,
+279:                 Estado = (bool)detalleInvTb.Estado,
+280:             };
+281:         }
+```
+Exception is on lines 239-280
+The callstack context, if included, corresponds to the thread where this exception occurred. There is no need to identify this thread by other means.
+The top most frame in the callstack context should correspond to the place the exception message was thrown from. Code may or may not have been provided for it but can be requested.
+
+## CALLSTACK
+Thread ID: 32712
+[1] SistemaTienda.Utility.dll!SistemaTienda.Utility.Mapeos.MapeoDetalleConsumosTbADetalleConsumosDto
+This is the current user focused stack frame. The provided locals context corresponds to this stack frame, but you may evaluate expressions and retrieve code for any frame.
+Code for the stack frame:
+```csharp SistemaTienda.Utility\Mapeos.cs
+237:         public InventarioLoteDTO MapeoDetalleConsumosTbADetalleConsumosDto(TbInvConsumoLote detalleInvTb)
+238:         {
+239:             return new InventarioLoteDTO
+240:             {
+241:                 Id = detalleInvTb.Id,
+242:                 IdArticulo = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Id,
+243:                 StockDisponible = detalleInvTb.Cantidad,
+244:                 ArticuloDTO = new ArticuloMinDTO
+245:                 {
+246:                     Id = detalleInvTb.IdDetalleVentaNavigation.IdArticulo,
+247:                     Nombre = $"{detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.UnidadValor}",
+248:                     Descripcion = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Descripcion,
+249:                     ArticulosImpuestosDTO = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.TbComArticulosImpuestos.Select(ai => new ArticuloImpuestoDTO
+250:                     {
+251:                         Id = ai.Id,
+252:                         IdArticulo = ai.IdArticulo,
+253:                         IdImpuesto = ai.IdImpuesto,
+254:                         Estado = ai.Estado,
+255:                         ImpuestoDTO = new ImpuestoDTO
+256:                         {
+257:                             Id = ai.IdImpuestoNavigation.Id,
+258:                             Nombre = ai.IdImpuestoNavigation.Nombre,
+259:                             IdTipoCalculo = ai.IdImpuestoNavigation.IdTipoCalculo,
+260:                             TipoImpuestoDTO = new TipoImpuestoDTO
+261:                             {
+262:                                 Id = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.Id,
+263:                                 TipoCalculo = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.TipoCalculo,
+264:                                 Estado = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.Estado,
+265:                                 EstadoVisual = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.EstadoVisual,
+266:                             },
+267:                             Valor = ai.IdImpuestoNavigation.Valor
+268:                         }
+269:                     }).ToList(),
+270: 
+271:                     Papeleria = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Papeleria,
+272:                 },
+273:                 CostoUnitario = detalleInvTb.PrecioUnitario,
+274:                 FechaExpiracion = detalleInvTb.IdLoteNavigation.FechaExpiracion ?? null,
+275:                 Codigo = detalleInvTb.IdLoteNavigation.Codigo ?? "SIN CODIGO",
+276:                 FechaIngreso = detalleInvTb.IdLoteNavigation.FechaIngreso ?? null,
+277:                 NumeroLote = detalleInvTb.IdLoteNavigation.NumeroLote ?? null,
+278:                 StockMinimo = detalleInvTb.Cantidad,
+279:                 Estado = (bool)detalleInvTb.Estado,
+280:             };
+281:         }
+```
+Current statement: lines 239-280
+[2] SistemaTienda.Utility.dll!SistemaTienda.Utility.Mapeos.MapeoListaDetallesConsumosTbAListaDetallesConsumosDto.AnonymousMethod__13_0
+Code for the stack frame:
+```csharp SistemaTienda.Utility\Mapeos.cs
+233:         public List<InventarioLoteDTO> MapeoListaDetallesConsumosTbAListaDetallesConsumosDto(List<TbInvConsumoLote> ListaDetallesInv)
+234:         {
+235:             return ListaDetallesInv.Select(det => this.MapeoDetalleConsumosTbADetalleConsumosDto(det)).ToList();
+236:         }
+```
+Current statement: line 235 (`this.MapeoDetalleConsumosTbADetalleConsumosDto(det)`)
+[3] [Código externo]
+[5] SistemaTienda.Utility.dll!SistemaTienda.Utility.Mapeos.MapeoListaDetallesConsumosTbAListaDetallesConsumosDto
+Code for the stack frame:
+```csharp SistemaTienda.Utility\Mapeos.cs
+233:         public List<InventarioLoteDTO> MapeoListaDetallesConsumosTbAListaDetallesConsumosDto(List<TbInvConsumoLote> ListaDetallesInv)
+234:         {
+235:             return ListaDetallesInv.Select(det => this.MapeoDetalleConsumosTbADetalleConsumosDto(det)).ToList();
+236:         }
+```
+Current statement: line 235
+[6] SistemaTienda.BLL.dll!SistemaTienda.BLL.Servicios.InventarioService.ListaDetallesConsumosMovimientoAsync
+Code for the stack frame:
+```csharp SistemaTienda.BLL\Servicios\InventarioService.cs
+207:         private async Task<List<InventarioLoteDTO>> ListaDetallesConsumosMovimientoAsync(int idMovimiento)
+208:         {
+209:             var consumos = await _tiendaDb.TbInvConsumoLotes
+210:                 .AsNoTracking()
+211:                 .Where(c => c.IdMovimiento == idMovimiento)
+212:                 .Include(c => c.IdDetalleVentaNavigation)
+213:                     .ThenInclude(d => d.IdArticuloNavigation)
+214:                         .ThenInclude(a => a.TbComArticulosImpuestos)
+215:                             .ThenInclude(i => i.IdImpuestoNavigation)
+216:                                 .ThenInclude(i => i.IdTipoCalculoNavigation)
+217:                 .Include(c => c.IdLoteNavigation)
+218:                 .ToListAsync();
+219: 
+220:             return mapeo.MapeoListaDetallesConsumosTbAListaDetallesConsumosDto(consumos);
+221:         }
+```
+Current statement: line 220
+[7] [Pila de llamadas asincrónicas]
+[8] [Asincrónico] SistemaTienda.BLL.dll!SistemaTienda.BLL.Servicios.InventarioService.ListaDetallesMovimiento
+Code for the stack frame:
+```csharp SistemaTienda.BLL\Servicios\InventarioService.cs
+177:         public async Task<List<InventarioLoteDTO>> ListaDetallesMovimiento(int IdMovimiento)
+178:         {
+179:             var idTransaccion = await _tiendaDb.TbInvMovimientos
+180:                 .AsNoTracking()
+181:                 .Where(m => m.Id == IdMovimiento)
+182:                 .Select(m => (int?)m.IdTransaccionInventario)
+183:                 .FirstOrDefaultAsync();
+184: 
+185:             return idTransaccion switch
+186:             {
+187:                 TransaccionCompra or TransaccionReversionCompra => await ListaDetallesLotesMovimientoAsync(IdMovimiento),
+188:                 TransaccionVenta or TransaccionReversionVenta => await ListaDetallesConsumosMovimientoAsync(IdMovimiento),
+189:                 TransaccionAjusteEntrada or TransaccionAjusteSalida or TransaccionMerma => await ListaDetallesAjusteMovimientoAsync(IdMovimiento),
+190:                 _ => new List<InventarioLoteDTO>()
+191:             };
+192:         }
+```
+Current statement: line 187 (`await ListaDetallesLotesMovimientoAsync(IdMovimiento)`)
+[9] [Asincrónico] SistemaTienda.API.dll!SistemaTienda.API.Controllers.InventarioController.ListaDetallesInventario
+Code for the stack frame:
+```csharp SistemaTienda.API\Controllers\InventarioController.cs
+59:         [HttpGet]
+60:         [Route("ListaDetallesInventario")]
+61:         public async Task<IActionResult> ListaDetallesInventario(int IdMovimiento)
+62:         {
+63:             var resp = new Response<List<InventarioLoteDTO>>();
+64:             resp.status = true;
+65:             resp.Value = await this._inventarioService.ListaDetallesMovimiento(IdMovimiento);
+66:             resp.msg = "Detalles cargados!!";    
+67:             return Ok(resp);
+68:         }
+```
+Current statement: line 65
+[10] [Código externo]
+[11] [Asincrónico] SistemaTienda.API.dll!SistemaTienda.API.Middleware.ExceptionMiddleware.InvokeAsync
+Code for the stack frame:
+```csharp SistemaTienda.API\Middleware\ExceptionMiddleware.cs
+20:         public async Task InvokeAsync(HttpContext context)
+21:         {
+22:             try
+23:             {
+24:                 await _next(context);
+25:             }
+26:             catch (Exception ex)
+27:             {
+28:                 await HandleExceptionAsync(context, ex);
+29:             }
+30:         }
+```
+Current statement: line 24
+........1 more stack frames omitted.
+
+## LOCALS
+| Name | Type | Value |
+| --- | --- | --- |
+| this | SistemaTienda.Utility.Mapeos | {SistemaTienda.Utility.Mapeos} |
+| detalleInvTb | SistemaTienda.Model.TbInvConsumoLote | {SistemaTienda.Model.TbInvConsumoLote} |
+

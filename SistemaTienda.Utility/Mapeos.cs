@@ -203,7 +203,7 @@ namespace SistemaTienda.Utility
                 ArticuloDTO = new ArticuloMinDTO
                 {
                     Id = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Id,
-                    Nombre = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Nombre,
+                    Nombre = $"{detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Nombre} UNI: {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre} {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.UnidadValor}",
                     Descripcion = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Descripcion,
                     ArticulosImpuestosDTO = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.TbComArticulosImpuestos.Select(ai => new ArticuloImpuestoDTO
                     {
@@ -244,7 +244,7 @@ namespace SistemaTienda.Utility
                 ArticuloDTO = new ArticuloMinDTO
                 {
                     Id = detalleInvTb.IdDetalleVentaNavigation.IdArticulo,
-                    Nombre = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Nombre,
+                    Nombre = $"{detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre} {detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.UnidadValor}",
                     Descripcion = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.Descripcion,
                     ArticulosImpuestosDTO = detalleInvTb.IdDetalleVentaNavigation.IdArticuloNavigation.TbComArticulosImpuestos.Select(ai => new ArticuloImpuestoDTO
                     {

@@ -61,3 +61,4 @@ C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.Model\build\Debug\net9.
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.Model\build\Debug\net9.0\SistemaTienda.Model.runtimeconfig.dev.json
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.Model\build\Debug\net9.0\SistemaTienda.Model.dll
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.Model\build\Debug\net9.0\SistemaTienda.Model.pdb
+C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.Model\bin\Debug\net9.0\SistemaTienda.Model.runtimeconfig.dev.json

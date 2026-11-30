@@ -1,0 +1,231 @@
+﻿## PROCESSES
+Currently debugging:
+- SistemaTienda.API.exe (PID: 23880)
+
+## EXCEPTION
+Exception Type: Microsoft.Data.SqlClient.SqlException
+Exception Message: La transacción (id. de proceso 52) quedó en interbloqueo en bloqueo recursos con otro proceso y fue elegida como sujeto del interbloqueo. Ejecute de nuevo la transacción.
+The callstack context, if included, corresponds to the thread where this exception occurred. There is no need to identify this thread by other means.
+The top most frame in the callstack context should correspond to the place the exception message was thrown from. Code may or may not have been provided for it but can be requested.
+
+## CALLSTACK
+Thread ID: 13156
+[1] [Código externo]
+[11] [Excepción] SistemaTienda.BLL.dll!SistemaTienda.BLL.Servicios.PagoVentaService.RecalcularPagoAsync
+This is the current user focused stack frame. The provided locals context corresponds to this stack frame, but you may evaluate expressions and retrieve code for any frame.
+Code for the stack frame:
+```csharp SistemaTienda.BLL\Servicios\PagoVentaService.cs
+402:         private async Task RecalcularPagoAsync(TbVenPagoVenta pago)
+403:         {
+404:             var detallesActivos = await _context.TbVenDetallePagos
+405:                 .Where(d => d.IdPagoVenta == pago.Id && d.Estado)
+406:                 .OrderByDescending(d => d.FechaPago)
+407:                 .ToListAsync();
+408: 
+409:             var totalPagado = detallesActivos.Sum(d => d.Valor);
+410:             pago.TotalPagado = totalPagado;
+411:             pago.SaldoPendiente = pago.TotalVenta - totalPagado;
+412: 
+413:             var nombreEstado = totalPagado == 0m
+414:                 ? "pendiente"
+415:                 : totalPagado >= pago.TotalVenta
+416:                     ? "pagado"
+417:                     : "parcial";
+418: 
+419:             pago.IdEstadoPago = await ObtenerIdEstadoAsync(nombreEstado);
+420:             pago.FechaPago = totalPagado >= pago.TotalVenta
+421:                 ? detallesActivos.FirstOrDefault()?.FechaPago
+422:                 : null;
+423:         }
+```
+Current statement: lines 404-407
+[12] [Excepción] SistemaTienda.BLL.dll!SistemaTienda.BLL.Servicios.PagoVentaService.CrearDetallePago
+Code for the stack frame:
+```csharp SistemaTienda.BLL\Servicios\PagoVentaService.cs
+65:         public async Task<int> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
+66:         {
+67:             if (detallePagoCrear.Valor <= 0)
+68:                 throw new ConflictException("El valor del detalle de pago debe ser mayor que cero");
+69: 
+70:             await using var transaction = await _context.Database.BeginTransactionAsync();
+71:             try
+72:             {
+73:                 var pago = await _context.TbVenPagoVenta
+74:                     .FirstOrDefaultAsync(p => p.Id == detallePagoCrear.IdPagoVenta);
+75:                 if (pago == null)
+76:                     throw new NotFoundException("Pago de venta no encontrado");
+77: 
+78:                 var tipoPagoExiste = await _context.TbVenTipoPagos
+79:                     .AnyAsync(t => t.Id == detallePagoCrear.IdTipoPago && t.Estado && t.EstadiVisual);
+80:                 if (!tipoPagoExiste)
+81:                     throw new NotFoundException("Tipo de pago no encontrado o no disponible");
+82: 
+83:                 var totalPagadoActual = await _context.TbVenDetallePagos
+84:                     .Where(d => d.IdPagoVenta == pago.Id && d.Estado)
+85:                     .SumAsync(d => (decimal?)d.Valor) ?? 0m;
+86:                 if (totalPagadoActual + detallePagoCrear.Valor > pago.TotalVenta)
+87:                     throw new ConflictException("El total pagado no puede superar el total de la venta");
+88: 
+89:                 var ahora = DateTime.Now;
+90:                 var detalle = new TbVenDetallePago
+91:                 {
+92:                     IdPagoVenta = pago.Id,
+93:                     IdTipoPago = detallePagoCrear.IdTipoPago,
+94:                     Valor = detallePagoCrear.Valor,
+95:                     NumeroComprobante = detallePagoCrear.NumeroComprobante,
+96:                     FechaPago = detallePagoCrear.FechaPago == default ? ahora : detallePagoCrear.FechaPago,
+97:                     Nota = detallePagoCrear.Nota,
+98:                     Estado = true
+99:                 };
+100: 
+101:                 _context.TbVenDetallePagos.Add(detalle);
+102:                 await _context.SaveChangesAsync();
+103:                 await RecalcularPagoAsync(pago);
+104:                 await _context.SaveChangesAsync();
+105:                 await transaction.CommitAsync();
+106: 
+107:                 return detalle.Id;
+108:             }
+109:             catch
+110:             {
+111:                 await transaction.RollbackAsync();
+112:                 throw;
+113:             }
+114:         }
+```
+Current statement: line 103
+[13] [Excepción] SistemaTienda.BLL.dll!SistemaTienda.BLL.Servicios.PagoVentaService.CrearDetallePago
+Code for the stack frame:
+```csharp SistemaTienda.BLL\Servicios\PagoVentaService.cs
+65:         public async Task<int> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
+66:         {
+67:             if (detallePagoCrear.Valor <= 0)
+68:                 throw new ConflictException("El valor del detalle de pago debe ser mayor que cero");
+69: 
+70:             await using var transaction = await _context.Database.BeginTransactionAsync();
+71:             try
+72:             {
+73:                 var pago = await _context.TbVenPagoVenta
+74:                     .FirstOrDefaultAsync(p => p.Id == detallePagoCrear.IdPagoVenta);
+75:                 if (pago == null)
+76:                     throw new NotFoundException("Pago de venta no encontrado");
+77: 
+78:                 var tipoPagoExiste = await _context.TbVenTipoPagos
+79:                     .AnyAsync(t => t.Id == detallePagoCrear.IdTipoPago && t.Estado && t.EstadiVisual);
+80:                 if (!tipoPagoExiste)
+81:                     throw new NotFoundException("Tipo de pago no encontrado o no disponible");
+82: 
+83:                 var totalPagadoActual = await _context.TbVenDetallePagos
+84:                     .Where(d => d.IdPagoVenta == pago.Id && d.Estado)
+85:                     .SumAsync(d => (decimal?)d.Valor) ?? 0m;
+86:                 if (totalPagadoActual + detallePagoCrear.Valor > pago.TotalVenta)
+87:                     throw new ConflictException("El total pagado no puede superar el total de la venta");
+88: 
+89:                 var ahora = DateTime.Now;
+90:                 var detalle = new TbVenDetallePago
+91:                 {
+92:                     IdPagoVenta = pago.Id,
+93:                     IdTipoPago = detallePagoCrear.IdTipoPago,
+94:                     Valor = detallePagoCrear.Valor,
+95:                     NumeroComprobante = detallePagoCrear.NumeroComprobante,
+96:                     FechaPago = detallePagoCrear.FechaPago == default ? ahora : detallePagoCrear.FechaPago,
+97:                     Nota = detallePagoCrear.Nota,
+98:                     Estado = true
+99:                 };
+100: 
+101:                 _context.TbVenDetallePagos.Add(detalle);
+102:                 await _context.SaveChangesAsync();
+103:                 await RecalcularPagoAsync(pago);
+104:                 await _context.SaveChangesAsync();
+105:                 await transaction.CommitAsync();
+106: 
+107:                 return detalle.Id;
+108:             }
+109:             catch
+110:             {
+111:                 await transaction.RollbackAsync();
+112:                 throw;
+113:             }
+114:         }
+```
+Current statement: line 112
+[14] [Excepción] SistemaTienda.BLL.dll!SistemaTienda.BLL.Servicios.PagoVentaService.CrearDetallePago
+Code for the stack frame:
+```csharp SistemaTienda.BLL\Servicios\PagoVentaService.cs
+65:         public async Task<int> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
+66:         {
+67:             if (detallePagoCrear.Valor <= 0)
+68:                 throw new ConflictException("El valor del detalle de pago debe ser mayor que cero");
+69: 
+70:             await using var transaction = await _context.Database.BeginTransactionAsync();
+71:             try
+72:             {
+73:                 var pago = await _context.TbVenPagoVenta
+74:                     .FirstOrDefaultAsync(p => p.Id == detallePagoCrear.IdPagoVenta);
+75:                 if (pago == null)
+76:                     throw new NotFoundException("Pago de venta no encontrado");
+77: 
+78:                 var tipoPagoExiste = await _context.TbVenTipoPagos
+79:                     .AnyAsync(t => t.Id == detallePagoCrear.IdTipoPago && t.Estado && t.EstadiVisual);
+80:                 if (!tipoPagoExiste)
+81:                     throw new NotFoundException("Tipo de pago no encontrado o no disponible");
+82: 
+83:                 var totalPagadoActual = await _context.TbVenDetallePagos
+84:                     .Where(d => d.IdPagoVenta == pago.Id && d.Estado)
+85:                     .SumAsync(d => (decimal?)d.Valor) ?? 0m;
+86:                 if (totalPagadoActual + detallePagoCrear.Valor > pago.TotalVenta)
+87:                     throw new ConflictException("El total pagado no puede superar el total de la venta");
+88: 
+89:                 var ahora = DateTime.Now;
+90:                 var detalle = new TbVenDetallePago
+91:                 {
+92:                     IdPagoVenta = pago.Id,
+93:                     IdTipoPago = detallePagoCrear.IdTipoPago,
+94:                     Valor = detallePagoCrear.Valor,
+95:                     NumeroComprobante = detallePagoCrear.NumeroComprobante,
+96:                     FechaPago = detallePagoCrear.FechaPago == default ? ahora : detallePagoCrear.FechaPago,
+97:                     Nota = detallePagoCrear.Nota,
+98:                     Estado = true
+99:                 };
+100: 
+101:                 _context.TbVenDetallePagos.Add(detalle);
+102:                 await _context.SaveChangesAsync();
+103:                 await RecalcularPagoAsync(pago);
+104:                 await _context.SaveChangesAsync();
+105:                 await transaction.CommitAsync();
+106: 
+107:                 return detalle.Id;
+108:             }
+109:             catch
+110:             {
+111:                 await transaction.RollbackAsync();
+112:                 throw;
+113:             }
+114:         }
+```
+Current statement: line 113
+[15] [Excepción] SistemaTienda.API.dll!SistemaTienda.API.Controllers.PagosController.CrearDetallePago
+Code for the stack frame:
+```csharp SistemaTienda.API\Controllers\PagosController.cs
+32:         [HttpPost]
+33:         [Route("CrearDetallePago")]
+34:         public async Task<IActionResult> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
+35:         {
+36:             var response = new Response<int>
+37:             {
+38:                 status = true,
+39:                 Value = await _pagoVentaService.CrearDetallePago(detallePagoCrear),
+40:                 msg = "Detalle de pago creado correctamente!!"
+41:             };
+42:             return Ok(response);
+43:         }
+```
+Current statement: lines 36-41
+[16] [Código externo]
+[21] [En espera de una operación asincrónica, haga doble clic o presione ENTRAR para ver las pilas de llamadas asincrónicas]
+[22] [Código externo]
+[23] [Reanudando método asincrónico]
+........5 more stack frames omitted.
+
+## LOCALS
+

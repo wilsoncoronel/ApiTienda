@@ -11,6 +11,14 @@ namespace SistemaTienda.BLL.Servicios
 {
     public class InventarioService : IInventarioService
     {
+        private const int TransaccionCompra = 1;
+        private const int TransaccionVenta = 2;
+        private const int TransaccionReversionCompra = 3;
+        private const int TransaccionReversionVenta = 4;
+        private const int TransaccionAjusteEntrada = 8;
+        private const int TransaccionAjusteSalida = 9;
+        private const int TransaccionMerma = 10;
+
         private readonly IGenericRepository<TbInvMovimiento> _inventarioRepo;
         private readonly IMapeos mapeo;
         private readonly IGenericRepository<TbInvTransacciones> _transacRepository;
@@ -168,40 +176,109 @@ namespace SistemaTienda.BLL.Servicios
 
         public async Task<List<InventarioLoteDTO>> ListaDetallesMovimiento(int IdMovimiento)
         {
-            var transaccion = await _tiendaDb.TbInvMovimientos.Where(m => m.Id == IdMovimiento).Include(tra => tra.IdTransaccionInventarioNavigation).FirstOrDefaultAsync();
-                
-            var nombreTransaccion = transaccion?.IdTransaccionInventarioNavigation?.Nombre;
-            var listaIventarioDto = new List<InventarioLoteDTO> { };
-            if (nombreTransaccion == "Compra" || nombreTransaccion == "Reversion Compra")
+            var idTransaccion = await _tiendaDb.TbInvMovimientos
+                .AsNoTracking()
+                .Where(m => m.Id == IdMovimiento)
+                .Select(m => (int?)m.IdTransaccionInventario)
+                .FirstOrDefaultAsync();
+
+            return idTransaccion switch
             {
-                IQueryable<TbInvLote> tbInvLote = await this._loteRepository.Consultar();
-                var listaResultado = new List<TbInvLote>();
-                listaResultado = tbInvLote.Where(det => det.IdMovimiento == IdMovimiento)
-                    .Include(art => art.IdDetalleCompraNavigation.IdArticuloNavigation)
-                    .ThenInclude(ai => ai.TbComArticulosImpuestos)
-                    .ThenInclude(imp => imp.IdImpuestoNavigation)
-                    .ToList();
-                listaIventarioDto = this.mapeo.MapeoListaDetallesLotesTbAListaDetallesLotesDto(listaResultado);
-            }
-            else if(nombreTransaccion == "Venta" || nombreTransaccion == "Reversion Venta")
-            {
-                IQueryable<TbInvConsumoLote> tbInvConsumo = await this._consumoRepository.Consultar();
-                var listaResultado = new List<TbInvConsumoLote>();
-                listaResultado = tbInvConsumo.Where(con => con.IdMovimiento == IdMovimiento)
-                    .Include(det => det.IdDetalleVentaNavigation)
-                        .ThenInclude(art => art.IdArticuloNavigation)
-                        .ThenInclude(ai => ai.TbComArticulosImpuestos)
-                        .ThenInclude(imp => imp.IdImpuestoNavigation)
-                            .ThenInclude(i => i.IdTipoCalculoNavigation)
-                    .Include(lot => lot.IdLoteNavigation)
-                    .ToList();
-                listaIventarioDto = this.mapeo.MapeoListaDetallesConsumosTbAListaDetallesConsumosDto(listaResultado);
-            }
-            else
-            {
-                listaIventarioDto = new List<InventarioLoteDTO> { };
-            }
-            return listaIventarioDto;
+                TransaccionCompra or TransaccionReversionCompra => await ListaDetallesLotesMovimientoAsync(IdMovimiento),
+                TransaccionVenta or TransaccionReversionVenta => await ListaDetallesConsumosMovimientoAsync(IdMovimiento),
+                TransaccionAjusteEntrada or TransaccionAjusteSalida or TransaccionMerma => await ListaDetallesAjusteMovimientoAsync(IdMovimiento),
+                _ => new List<InventarioLoteDTO>()
+            };
+        }
+
+        private async Task<List<InventarioLoteDTO>> ListaDetallesLotesMovimientoAsync(int idMovimiento)
+        {
+            var lotes = await _tiendaDb.TbInvLotes
+                .AsNoTracking()
+                .Where(l => l.IdMovimiento == idMovimiento)
+                .Include(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
+                    .ThenInclude(a => a.TbComArticulosImpuestos)
+                        .ThenInclude(i => i.IdImpuestoNavigation)
+                .ToListAsync();
+
+            return mapeo.MapeoListaDetallesLotesTbAListaDetallesLotesDto(lotes);
+        }
+
+        private async Task<List<InventarioLoteDTO>> ListaDetallesConsumosMovimientoAsync(int idMovimiento)
+        {
+            var consumos = await _tiendaDb.TbInvConsumoLotes
+                .AsNoTracking()
+                .Where(c => c.IdMovimiento == idMovimiento)
+                .Include(c => c.IdDetalleVentaNavigation)
+                    .ThenInclude(d => d.IdArticuloNavigation)
+                        .ThenInclude(a => a.IdMarcaNavigation)
+                .Include(c => c.IdDetalleVentaNavigation)
+                    .ThenInclude(d => d.IdArticuloNavigation)
+                        .ThenInclude(a => a.IdUnidadNavigation)
+                .Include(c => c.IdDetalleVentaNavigation)
+                    .ThenInclude(d => d.IdArticuloNavigation)
+                        .ThenInclude(a => a.TbComArticulosImpuestos)
+                            .ThenInclude(i => i.IdImpuestoNavigation)
+                                .ThenInclude(i => i.IdTipoCalculoNavigation)
+                .Include(c => c.IdLoteNavigation)
+                .ToListAsync();
+
+            return mapeo.MapeoListaDetallesConsumosTbAListaDetallesConsumosDto(consumos);
+        }
+
+        private async Task<List<InventarioLoteDTO>> ListaDetallesAjusteMovimientoAsync(int idMovimiento)
+        {
+            return await _tiendaDb.TbInvAjusteLotes
+                .AsNoTracking()
+                .Where(al => al.IdMovimiento == idMovimiento)
+                .Select(al => new InventarioLoteDTO
+                {
+                    Id = al.IdDetalleAjusteNavigation.Id,
+                    IdMovimiento = al.IdMovimiento,
+                    IdArticulo = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticulo,
+                    StockDisponible = al.IdDetalleAjusteNavigation.Cantidad,
+                    CostoUnitario = al.IdDetalleAjusteNavigation.CostoUnitario,
+                    FechaExpiracion = al.IdLoteNavigation.FechaExpiracion,
+                    Codigo = al.IdLoteNavigation.Codigo,
+                    FechaIngreso = al.IdLoteNavigation.FechaIngreso,
+                    NumeroLote = al.IdLoteNavigation.NumeroLote,
+                    StockMinimo = al.IdLoteNavigation.StockMinimo,
+                    Estado = al.IdDetalleAjusteNavigation.Estado && al.Estado,
+                    ArticuloDTO = new ArticuloMinDTO
+                    {
+                        Id = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.Id,
+                        Nombre = $"{al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.Nombre} {al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre.Trim()} {al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.UnidadValor}",
+                        Descripcion = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.Descripcion,
+                        Papeleria = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.Papeleria,
+                        ValorCompra = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.ValorCompra,
+                        ValorVenta = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.ValorVenta,
+                        ArticulosImpuestosDTO = al.IdLoteNavigation.IdDetalleCompraNavigation.IdArticuloNavigation.TbComArticulosImpuestos
+                            .Select(ai => new ArticuloImpuestoDTO
+                            {
+                                Id = ai.Id,
+                                IdArticulo = ai.IdArticulo,
+                                IdImpuesto = ai.IdImpuesto,
+                                Estado = ai.Estado,
+                                ImpuestoDTO = new ImpuestoDTO
+                                {
+                                    Id = ai.IdImpuestoNavigation.Id,
+                                    IdImpuesto = ai.IdImpuestoNavigation.Id,
+                                    Nombre = ai.IdImpuestoNavigation.Nombre,
+                                    IdTipoCalculo = ai.IdImpuestoNavigation.IdTipoCalculo,
+                                    Valor = ai.IdImpuestoNavigation.Valor,
+                                    Estado = ai.IdImpuestoNavigation.Estado,
+                                    TipoImpuestoDTO = new TipoImpuestoDTO
+                                    {
+                                        Id = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.Id,
+                                        TipoCalculo = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.TipoCalculo,
+                                        Estado = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.Estado,
+                                        EstadoVisual = ai.IdImpuestoNavigation.IdTipoCalculoNavigation.EstadoVisual
+                                    }
+                                }
+                            }).ToList()
+                    }
+                })
+                .ToListAsync();
         }
 
         public async Task<List<TransaccionInventarioDTO>> ListaTransaccionesInventario()

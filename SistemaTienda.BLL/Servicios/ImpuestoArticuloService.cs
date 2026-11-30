@@ -85,7 +85,9 @@ namespace SistemaTienda.BLL.Servicios
 
         public async Task<List<ImpuestoDTO>> ListarImpuestos()
         {
-            var impuestosList = await this._tiendaDbContext.TbComImpuestos.ToListAsync();
+            var impuestosList = await this._tiendaDbContext.TbComImpuestos
+                .Include(impuesto => impuesto.IdTipoCalculoNavigation)
+                .ToListAsync();
             return this._mapeos.MapeoListaImpuestosTbAListaImpuestosDto(impuestosList);
         }
     }

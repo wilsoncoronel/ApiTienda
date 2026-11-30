@@ -19,7 +19,7 @@ namespace SistemaTienda.BLL.Servicios
             _mapper = mapper;
         }
 
-        public async Task<List<PagoVentaCompletoDTO>> PagoVenta(int idVenta)
+        public async Task<PagoVentaCompletoDTO?> PagoVenta(int idVenta)
         {
             return await _context.TbVenPagoVenta
                 .AsNoTracking()
@@ -59,7 +59,7 @@ namespace SistemaTienda.BLL.Servicios
                         })
                         .ToList()
                 })
-                .ToListAsync();
+                .FirstOrDefaultAsync();
         }
 
         public async Task<int> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
@@ -70,8 +70,9 @@ namespace SistemaTienda.BLL.Servicios
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                var pago = await _context.TbVenPagoVenta
-                    .FirstOrDefaultAsync(p => p.Id == detallePagoCrear.IdPagoVenta);
+                // Bloquea la cabecera antes de leer los detalles. Todas las operaciones
+                // que modifican un pago deben adquirir este bloqueo en el mismo orden.
+                var pago = await ObtenerPagoConBloqueoAsync(detallePagoCrear.IdPagoVenta);
                 if (pago == null)
                     throw new NotFoundException("Pago de venta no encontrado");
 
@@ -226,8 +227,20 @@ namespace SistemaTienda.BLL.Servicios
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
+                // Primero obtenemos la cabecera para poder bloquearla antes de tocar
+                // el detalle. Esto mantiene el mismo orden que CrearDetallePago.
+                var idPagoVenta = await _context.TbVenDetallePagos
+                    .Where(d => d.Id == idDetallePago)
+                    .Select(d => (int?)d.IdPagoVenta)
+                    .FirstOrDefaultAsync();
+                if (idPagoVenta == null)
+                    throw new NotFoundException("Detalle de pago no encontrado");
+
+                var pago = await ObtenerPagoConBloqueoAsync(idPagoVenta.Value);
+                if (pago == null)
+                    throw new NotFoundException("Pago de venta no encontrado");
+
                 var detalle = await _context.TbVenDetallePagos
-                    .Include(d => d.IdPagoVentaNavigation)
                     .FirstOrDefaultAsync(d => d.Id == idDetallePago);
                 if (detalle == null)
                     throw new NotFoundException("Detalle de pago no encontrado");
@@ -235,12 +248,12 @@ namespace SistemaTienda.BLL.Servicios
                     throw new ConflictException("El detalle de pago ya está anulado");
 
                 detalle.Estado = false;
-                var pago = detalle.IdPagoVentaNavigation;
                 await RecalcularPagoAsync(pago);
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return true;
             }
+
             catch
             {
                 await transaction.RollbackAsync();
@@ -248,6 +261,17 @@ namespace SistemaTienda.BLL.Servicios
             }
 
             return true;
+        }
+
+        private async Task<TbVenPagoVenta?> ObtenerPagoConBloqueoAsync(int idPagoVenta)
+        {
+            return await _context.TbVenPagoVenta
+                .FromSqlInterpolated($"""
+                    SELECT *
+                    FROM TbVenPagoVenta WITH (UPDLOCK, ROWLOCK)
+                    WHERE Id = {idPagoVenta}
+                    """)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<bool> ActualizarComprobantePago(ActualizarComprobantePagoDTO comprobanteDto)
