@@ -44,6 +44,12 @@ namespace SistemaTienda.BLL.Servicios
                 .Where(tra => tra.IdTransaccionInventario == 1)
                 .Include(m => m.TbInvLotes)
                     .ThenInclude(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
+                        .ThenInclude(a => a.IdMarcaNavigation)
+                .Include(m => m.TbInvLotes)
+                    .ThenInclude(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
+                        .ThenInclude(a => a.IdUnidadNavigation)
+                .Include(m => m.TbInvLotes)
+                    .ThenInclude(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
                         .ThenInclude(a => a.TbComArticulosImpuestos)
                         .ThenInclude(imp => imp.IdImpuestoNavigation)
                         .ToListAsync();
@@ -196,6 +202,10 @@ namespace SistemaTienda.BLL.Servicios
             var lotes = await _tiendaDb.TbInvLotes
                 .AsNoTracking()
                 .Where(l => l.IdMovimiento == idMovimiento)
+                .Include(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
+                    .ThenInclude(a => a.IdMarcaNavigation)
+                .Include(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
+                    .ThenInclude(a => a.IdUnidadNavigation)
                 .Include(l => l.IdDetalleCompraNavigation.IdArticuloNavigation)
                     .ThenInclude(a => a.TbComArticulosImpuestos)
                         .ThenInclude(i => i.IdImpuestoNavigation)

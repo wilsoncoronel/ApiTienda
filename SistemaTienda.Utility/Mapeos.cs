@@ -203,7 +203,7 @@ namespace SistemaTienda.Utility
                 ArticuloDTO = new ArticuloMinDTO
                 {
                     Id = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Id,
-                    Nombre = $"{detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Nombre} UNI: {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre} {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.UnidadValor}",
+                    Nombre = $"{detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.IdMarcaNavigation.Nombre} {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Nombre} UNI: {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.IdUnidadNavigation.Nombre.Trim()} {detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.UnidadValor}",
                     Descripcion = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.Descripcion,
                     ArticulosImpuestosDTO = detalleInvTb.IdDetalleCompraNavigation.IdArticuloNavigation.TbComArticulosImpuestos.Select(ai => new ArticuloImpuestoDTO
                     {
