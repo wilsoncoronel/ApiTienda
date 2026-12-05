@@ -61,7 +61,7 @@ namespace SistemaTienda.BLL.Servicios
             }).ToList();
         }
 
-        public async Task<bool> EditarImpuesto(ImpuestoDTO impuestoArticuloEditarDto)
+        public async Task<bool> EditarImpuesto(ImpuestoEditarDTO impuestoArticuloEditarDto)
         {
             var imp = await this._tiendaDbContext.TbComImpuestos.Where(c => c.Id == impuestoArticuloEditarDto.Id)
                 .FirstOrDefaultAsync();

@@ -719,7 +719,7 @@
     "Parameters": [
       {
         "Name": "impuestoEditarDto",
-        "Type": "SistemaTienda.DTO.ImpuestoDTO",
+        "Type": "SistemaTienda.DTO.ImpuestoEditarDTO",
         "IsRequired": true
       }
     ],

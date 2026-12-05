@@ -244,7 +244,7 @@ namespace SistemaTienda.API.Controllers
 
         [HttpPut]
         [Route("EditarImpuesto")]
-        public async Task<IActionResult> EditarImpuesto(ImpuestoDTO impuestoEditarDto)
+        public async Task<IActionResult> EditarImpuesto(ImpuestoEditarDTO impuestoEditarDto)
         {
             var resp = new Response<bool>();
             resp.status = true;

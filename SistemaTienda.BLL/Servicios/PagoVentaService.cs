@@ -64,7 +64,8 @@ namespace SistemaTienda.BLL.Servicios
 
         public async Task<int> CrearDetallePago(DetallePagoCreacionDTO detallePagoCrear)
         {
-            if (detallePagoCrear.Valor <= 0)
+            var valorPago = RedondearImporte(detallePagoCrear.Valor);
+            if (valorPago <= 0m)
                 throw new ConflictException("El valor del detalle de pago debe ser mayor que cero");
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -84,8 +85,25 @@ namespace SistemaTienda.BLL.Servicios
                 var totalPagadoActual = await _context.TbVenDetallePagos
                     .Where(d => d.IdPagoVenta == pago.Id && d.Estado)
                     .SumAsync(d => (decimal?)d.Valor) ?? 0m;
-                if (totalPagadoActual + detallePagoCrear.Valor > pago.TotalVenta)
-                    throw new ConflictException("El total pagado no puede superar el total de la venta");
+
+                // Los importes se manejan con dos decimales. El saldo se calcula
+                // desde los detalles activos, que son la fuente de verdad, y no
+                // desde valores posiblemente desactualizados de la cabecera.
+                var totalVenta = RedondearImporte(pago.TotalVenta);
+                totalPagadoActual = RedondearImporte(totalPagadoActual);
+                var saldoDisponible = RedondearImporte(totalVenta - totalPagadoActual);
+
+                if (saldoDisponible < 0m)
+                    throw new ConflictException(
+                        "Los detalles de pago activos superan el total de la venta; los datos del pago son inconsistentes");
+
+                if (valorPago > saldoDisponible)
+                    throw new ConflictException(
+                        $"El importe no puede superar el saldo pendiente de {saldoDisponible:0.00}");
+
+                // Guardar el mismo valor que se utilizó en la validación evita que
+                // la cabecera y los detalles diverjan por fracciones de céntimo.
+                detallePagoCrear.Valor = valorPago;
 
                 var ahora = DateTime.Now;
                 var detalle = new TbVenDetallePago
@@ -430,20 +448,26 @@ namespace SistemaTienda.BLL.Servicios
                 .OrderByDescending(d => d.FechaPago)
                 .ToListAsync();
 
-            var totalPagado = detallesActivos.Sum(d => d.Valor);
+            var totalVenta = RedondearImporte(pago.TotalVenta);
+            var totalPagado = RedondearImporte(detallesActivos.Sum(d => d.Valor));
             pago.TotalPagado = totalPagado;
-            pago.SaldoPendiente = pago.TotalVenta - totalPagado;
+            pago.SaldoPendiente = RedondearImporte(totalVenta - totalPagado);
 
             var nombreEstado = totalPagado == 0m
                 ? "pendiente"
-                : totalPagado >= pago.TotalVenta
+                : totalPagado >= totalVenta
                     ? "pagado"
                     : "parcial";
 
             pago.IdEstadoPago = await ObtenerIdEstadoAsync(nombreEstado);
-            pago.FechaPago = totalPagado >= pago.TotalVenta
+            pago.FechaPago = totalPagado >= totalVenta
                 ? detallesActivos.FirstOrDefault()?.FechaPago
                 : null;
+        }
+
+        private static decimal RedondearImporte(decimal importe)
+        {
+            return decimal.Round(importe, 2, MidpointRounding.AwayFromZero);
         }
     }
 }

@@ -10,7 +10,7 @@ namespace SistemaTienda.BLL.Servicios.Contrato
     public interface IImpuestoArticuloService
     {
         Task<int> CrearImpuestos(ImpuestoCrearDTO impuestoArticuloCreacionDto);
-        Task<bool> EditarImpuesto(ImpuestoDTO impuestoArticuloEditarDto);
+        Task<bool> EditarImpuesto(ImpuestoEditarDTO impuestoArticuloEditarDto);
         Task<List<ImpuestoDTO>> ListarImpuestos();
         Task<List<EstadoImpuestoDTO>> ListarEstados();
         Task<List<TipoImpuestoDTO>> ListarTipoImpuestos();
