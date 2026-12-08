@@ -19,6 +19,18 @@ namespace SistemaTienda.API.Controllers
         }
 
         [HttpGet]
+        [Route("ListaArticulosInventario")]
+        public async Task<ActionResult<List<ArticuloInventarioDTO>>> ListaArticulosInventario()
+        {
+            var resp = new Response<List<ArticuloInventarioDTO>>();
+
+            resp.status = true;
+            resp.Value = await this._articuloService.ListaArticulosInventario();
+            resp.msg = "Lista de tipos de artículos cargada correctamente.";
+            return Ok(resp);
+        }
+
+        [HttpGet]
         [Route("CargarListaTiposArticulos")]
         public async Task<ActionResult<List<TipoArticuloDTO>>> CargarListaTiposArticulos()
         {

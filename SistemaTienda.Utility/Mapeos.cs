@@ -638,7 +638,7 @@ namespace SistemaTienda.Utility
                     })
                     .ToList(),
 
-                Nombre = articuloTb.Nombre,
+                Nombre = $"{articuloTb.IdMarcaNavigation.Nombre} {articuloTb.Nombre} {articuloTb.IdUnidadNavigation.Nombre.Trim()} {articuloTb.UnidadValor}",
 
                 // Unidad de medida
                 UnidadMedidaDto = new UnidadMedidaDTO

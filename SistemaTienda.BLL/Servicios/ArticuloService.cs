@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace SistemaTienda.BLL.Servicios
 {
-    public class ArticuloService : IArticuloService 
+    public class ArticuloService : IArticuloService
     {
         private readonly TiendaDbContext tiendaDbContext;
         public readonly IGenericRepository<TbComArticulo> _articuloRepository;
@@ -367,6 +367,11 @@ namespace SistemaTienda.BLL.Servicios
                 .ToListAsync();
 
             return listaImpuestosArticulos;
+        }
+
+        public Task<List<ArticuloInventarioDTO>> ListaArticulosInventario()
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -24,5 +24,6 @@ namespace SistemaTienda.BLL.Servicios.Contrato
         Task<List<ArticuloInventarioDTO>> ListarTodosArticulos(bool esVenta);
         Task<ArticuloDTO> ObtenerArticuloId(int idArticulo);
         Task<ArticuloInventarioDTO> ObtenerArticuloInventario(int idArticulo);
+        Task<List<ArticuloInventarioDTO>> ListaArticulosInventario();
     }
 }
