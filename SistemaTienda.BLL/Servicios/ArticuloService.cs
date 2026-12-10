@@ -163,9 +163,9 @@ namespace SistemaTienda.BLL.Servicios
             articuloTb.ValorVenta = articuloEditarDto.ValorVenta;
             articuloTb.Descripcion = articuloEditarDto.Descripcion;
             articuloTb.Estado = articuloEditarDto.Estado;
-            articuloTb.FechaCaducidad = articuloEditarDto.FechaCaducidad;
             articuloTb.Papeleria = articuloEditarDto.Papeleria;
             articuloTb.IdPorcentajeGanancia = articuloEditarDto.IdPorcentajeGanancia;
+            articuloTb.Perecible = articuloEditarDto.Perecible?? false;
 
             var resp = await this._articuloRepository.Editar(articuloTb);
             if (resp == false)

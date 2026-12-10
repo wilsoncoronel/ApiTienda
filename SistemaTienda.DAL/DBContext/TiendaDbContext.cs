@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+
 using SistemaTienda.Model;
 namespace SistemaTienda.DAL.DBContext;
 
@@ -133,7 +134,6 @@ public partial class TiendaDbContext : DbContext
         {
             entity.Property(e => e.Descripcion).HasMaxLength(500);
             entity.Property(e => e.FechaActualizacion).HasColumnType("datetime");
-            entity.Property(e => e.FechaCaducidad).HasColumnType("datetime");
             entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
             entity.Property(e => e.Nombre).HasMaxLength(200);
             entity.Property(e => e.UnidadValor).HasColumnType("numeric(18, 4)");

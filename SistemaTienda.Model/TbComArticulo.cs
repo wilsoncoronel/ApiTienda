@@ -19,8 +19,6 @@ public partial class TbComArticulo
 
     public DateTime FechaCreacion { get; set; }
 
-    public DateTime? FechaCaducidad { get; set; }
-
     public bool EstadoVisual { get; set; }
 
     public bool Estado { get; set; }
@@ -38,6 +36,8 @@ public partial class TbComArticulo
     public decimal ValorVenta { get; set; }
 
     public bool? Papeleria { get; set; }
+
+    public bool Perecible { get; set; }
 
     public virtual TbComMarca IdMarcaNavigation { get; set; } = null!;
 

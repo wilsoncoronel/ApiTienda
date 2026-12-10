@@ -526,7 +526,6 @@ namespace SistemaTienda.Utility
                 var articuloTb = new TbComArticulo
                 {
                     Descripcion = articuloCreacionDto.Descripcion,
-                    FechaCaducidad = articuloCreacionDto.FechaCaducidad,
                     FechaCreacion = articuloCreacionDto.FechaCreacion,
                     Estado = articuloCreacionDto.Estado,
                     EstadoVisual = articuloCreacionDto.EstadoVisual,
@@ -540,6 +539,7 @@ namespace SistemaTienda.Utility
                     IdMarca = articuloCreacionDto.IdMarca,
                     IdUsuarioCreador = articuloCreacionDto.IdUsuarioCreador,
                     Papeleria = articuloCreacionDto.Papeleria,
+                    Perecible = articuloCreacionDto.Perecible ?? false,
                     TbComArticulosImpuestos = this.ImpuestosId(articuloCreacionDto.Impuestos)
                 };
                 return articuloTb;
@@ -608,10 +608,6 @@ namespace SistemaTienda.Utility
                     ? articuloTb.FechaActualizacion.Value
                     : DateTime.MinValue,
 
-                FechaCaducidad = articuloTb.FechaCaducidad.HasValue
-                    ? articuloTb.FechaCaducidad.Value
-                    : DateTime.MinValue,
-
                 // Impuestos
                 ArticulosImpuestosDTO = articuloTb.TbComArticulosImpuestos
                     .Select(ai => new ArticuloImpuestoMinDTO
@@ -675,7 +671,8 @@ namespace SistemaTienda.Utility
                     Nombre = articuloTb.IdTipoArticuloNavigation.Nombre
                 },
 
-                Papeleria = articuloTb.Papeleria
+                Papeleria = articuloTb.Papeleria,
+                Perecible = articuloTb.Perecible
             };
 
             return articuloDto;
@@ -720,7 +717,6 @@ namespace SistemaTienda.Utility
                     UnidadValor = articuloTb.UnidadValor,
                     ValorVenta = articuloTb.ValorVenta,
                     FechaActualizacion = articuloTb.FechaActualizacion ?? articuloTb.FechaCreacion,
-                    FechaCaducidad = articuloTb.FechaCaducidad,
                     FechaCreacion = articuloTb.FechaCreacion,
                     TipoArticuloDTO = new TipoArticuloDTO
                     {
@@ -734,7 +730,8 @@ namespace SistemaTienda.Utility
                         Descripcion = articuloTb.IdMarcaNavigation.Descripcion,
                         Nombre = articuloTb.IdMarcaNavigation.Nombre,
                     },
-                    Papeleria = articuloTb.Papeleria
+                    Papeleria = articuloTb.Papeleria,
+                    Perecible = articuloTb.Perecible
                 };
                 return articuloDto;
             }
@@ -753,9 +750,9 @@ namespace SistemaTienda.Utility
                     UnidadValor = articuloTb.UnidadValor,
                     ValorVenta = articuloTb.ValorVenta,
                     FechaActualizacion = articuloTb.FechaActualizacion ?? articuloTb.FechaCreacion,
-                    FechaCaducidad = articuloTb.FechaCaducidad,
                     FechaCreacion = articuloTb.FechaCreacion,
-                    Papeleria = articuloTb.Papeleria
+                    Papeleria = articuloTb.Papeleria,
+                    Perecible = articuloTb.Perecible
                 };
                 return articuloDto;
             }
@@ -787,7 +784,6 @@ namespace SistemaTienda.Utility
                     UnidadValor = articuloTb.UnidadValor,
                     ValorVenta = articuloTb.ValorVenta,
                     FechaActualizacion = articuloTb.FechaActualizacion ?? articuloTb.FechaCreacion,
-                    FechaCaducidad = articuloTb.FechaCaducidad,
                     FechaCreacion = articuloTb.FechaCreacion,
                     TipoArticuloDTO = new TipoArticuloDTO
                     {
@@ -807,7 +803,8 @@ namespace SistemaTienda.Utility
                         PorcentajeGanancia = articuloTb.IdPorcentajeGananciaNavigation?.PorcentajeGanancia ?? "",
                         Valor = articuloTb.IdPorcentajeGananciaNavigation?.Valor ?? 0
                     },
-                    Papeleria = articuloTb.Papeleria
+                    Papeleria = articuloTb.Papeleria,
+                    Perecible = articuloTb.Perecible
                 };
                 return articuloDto;
             }
@@ -839,7 +836,6 @@ namespace SistemaTienda.Utility
                 UnidadValor = articuloTb.UnidadValor,
                 ValorVenta = articuloTb.ValorVenta,
                 FechaActualizacion = articuloTb.FechaActualizacion ?? articuloTb.FechaCreacion,
-                FechaCaducidad = articuloTb.FechaCaducidad,
                 FechaCreacion = articuloTb.FechaCreacion,
                 TipoArticuloDTO = new TipoArticuloDTO
                 {
@@ -866,7 +862,8 @@ namespace SistemaTienda.Utility
                     Nombre = articuloTb.IdUnidadNavigation?.Nombre ?? "",
                     Estado = articuloTb.IdUnidadNavigation?.Estado ?? false
                 },
-                Papeleria = articuloTb.Papeleria
+                Papeleria = articuloTb.Papeleria,
+                Perecible = articuloTb.Perecible
             };
             return articuloDto;
         }
@@ -1647,7 +1644,6 @@ namespace SistemaTienda.Utility
                             UnidadValor = d.IdArticuloNavigation.UnidadValor,
                             FechaActualizacion = d.IdArticuloNavigation.FechaActualizacion ?? DateTime.Now,
                             FechaCreacion = d.IdArticuloNavigation.FechaCreacion,
-                            FechaCaducidad = d.IdArticuloNavigation.FechaCaducidad ?? DateTime.Now,
                             TipoArticuloDTO = new TipoArticuloDTO
                             {
                                 Id = d.IdArticuloNavigation.IdTipoArticuloNavigation.Id,
