@@ -114,6 +114,8 @@ namespace SistemaTienda.BLL.Servicios
 
         private async Task ProcesarMovimientoInventario(TbInvMovimiento movimientoOrigen, TbCompra tbCompra, List<TbComDetallesCompra> detallesEliminados)
         {
+            await NormalizarFechasExpiracionAsync(tbCompra.TbComDetallesCompras);
+
             // Crear diccionario de lotes existentes por llave (IdArticulo, NumeroLote, Codigo)
             var lotesExistentes = movimientoOrigen.TbInvLotes.ToDictionary(l => (l.IdDetalleCompraNavigation.IdArticulo, l.NumeroLote ?? string.Empty, l.Codigo ?? string.Empty), l => l);
 
@@ -342,6 +344,8 @@ namespace SistemaTienda.BLL.Servicios
         // Nueva sobrecarga: editar movimiento/lotes por idCompra y documento (referencia)
 
         private async Task<bool> AlimentarInventario(TbCompra tbCompra) {
+            await NormalizarFechasExpiracionAsync(tbCompra.TbComDetallesCompras);
+
             var tbinvMovimiento = new TbInvMovimiento
             {
                 Referencia = tbCompra.Documento + "ID" + tbCompra.Id,
@@ -362,6 +366,31 @@ namespace SistemaTienda.BLL.Servicios
             };
             await this._movInventarioRepository.Crear(tbinvMovimiento);
             return true;
+        }
+
+        private async Task NormalizarFechasExpiracionAsync(IEnumerable<TbComDetallesCompra> detalles)
+        {
+            var detallesLista = detalles.ToList();
+            var idsArticulo = detallesLista
+                .Select(detalle => detalle.IdArticulo)
+                .Distinct()
+                .ToList();
+
+            if (idsArticulo.Count == 0)
+                return;
+
+            var perecibilidadPorArticulo = await _tiendaDbContext.TbComArticulos
+                .AsNoTracking()
+                .Where(articulo => idsArticulo.Contains(articulo.Id))
+                .Select(articulo => new { articulo.Id, articulo.Perecible })
+                .ToDictionaryAsync(articulo => articulo.Id, articulo => articulo.Perecible);
+
+            foreach (var detalle in detallesLista)
+            {
+                detalle.FechaExpiracion = perecibilidadPorArticulo.TryGetValue(detalle.IdArticulo, out var perecible) && perecible
+                    ? detalle.FechaExpiracion
+                    : null;
+            }
         }
 
         public async Task<bool> ReversarCompra(int id)

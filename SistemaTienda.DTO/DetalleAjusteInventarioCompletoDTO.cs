@@ -8,7 +8,7 @@ namespace SistemaTienda.DTO
 
         public int IdLote { get; set; }
 
-        public int Cantidad { get; set; }
+        public decimal Cantidad { get; set; }
 
         public decimal CostoUnitario { get; set; }
 

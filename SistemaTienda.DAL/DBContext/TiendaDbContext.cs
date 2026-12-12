@@ -126,7 +126,9 @@ public partial class TiendaDbContext : DbContext
 
     public virtual DbSet<TbVenta> TbVentas { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) { }
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Server=DESKTOP-QO2URC6\\SQLEXPRESS;Database=TiendaDb;User Id=sa;Password=wili199308; TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -230,6 +232,7 @@ public partial class TiendaDbContext : DbContext
         {
             entity.ToTable("TbComDetalleDevolucionCompra");
 
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.Valor).HasColumnType("numeric(18, 4)");
 
             entity.HasOne(d => d.IdArticuloNavigation).WithMany(p => p.TbComDetalleDevolucionCompras)
@@ -245,6 +248,7 @@ public partial class TiendaDbContext : DbContext
 
         modelBuilder.Entity<TbComDetallesCompra>(entity =>
         {
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.Codigo)
                 .HasMaxLength(50)
                 .IsFixedLength();
@@ -559,6 +563,7 @@ public partial class TiendaDbContext : DbContext
         {
             entity.ToTable("TbInvAjusteLote");
 
+            entity.Property(e => e.Cantidad).HasColumnType("decimal(18, 4)");
             entity.Property(e => e.PrecioUnitario).HasColumnType("numeric(18, 4)");
 
             entity.HasOne(d => d.IdDetalleAjusteNavigation).WithMany(p => p.TbInvAjusteLotes)
@@ -581,6 +586,7 @@ public partial class TiendaDbContext : DbContext
         {
             entity.ToTable("TbInvConsumoLote");
 
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.PrecioUnitario).HasColumnType("numeric(18, 4)");
 
             entity.HasOne(d => d.IdDetalleVentaNavigation).WithMany(p => p.TbInvConsumoLotes)
@@ -603,6 +609,7 @@ public partial class TiendaDbContext : DbContext
         {
             entity.ToTable("TbInvDetalleAjusteInventario");
 
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.CostoUnitario).HasColumnType("numeric(18, 4)");
 
             entity.HasOne(d => d.IdAjusteInventarioNavigation).WithMany(p => p.TbInvDetalleAjusteInventarios)
@@ -707,6 +714,7 @@ public partial class TiendaDbContext : DbContext
 
         modelBuilder.Entity<TbPedDetallesPedido>(entity =>
         {
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.Descripcion).HasMaxLength(200);
             entity.Property(e => e.ImpuestoValor).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.ValorCompra).HasColumnType("numeric(18, 4)");
@@ -800,6 +808,7 @@ public partial class TiendaDbContext : DbContext
         modelBuilder.Entity<TbVenDetalleDevolucionVenta>(entity =>
         {
             entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.Motivo)
                 .HasMaxLength(200)
                 .IsFixedLength();
@@ -837,6 +846,7 @@ public partial class TiendaDbContext : DbContext
 
         modelBuilder.Entity<TbVenDetalleVenta>(entity =>
         {
+            entity.Property(e => e.Cantidad).HasColumnType("numeric(18, 4)");
             entity.Property(e => e.Descripcion).HasMaxLength(200);
             entity.Property(e => e.FechaVencimiento).HasColumnType("datetime");
             entity.Property(e => e.ValorCompra).HasColumnType("numeric(18, 4)");

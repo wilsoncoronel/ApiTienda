@@ -13,7 +13,7 @@ public partial class TbVenDetalleVenta
 
     public string? Descripcion { get; set; }
 
-    public int Cantidad { get; set; }
+    public decimal Cantidad { get; set; }
 
     public DateTime? FechaVencimiento { get; set; }
 

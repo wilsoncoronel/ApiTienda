@@ -12,7 +12,7 @@ namespace SistemaTienda.DTO
         public int Id { get; set; }
         public int IdVenta { get; set; }
         public string Descripcion { get; set; }
-        public int Cantidad { get; set; }
+        public decimal Cantidad { get; set; }
         public decimal ValorCompra { get; set; }
         public decimal ValorVenta { get; set; }
         public int ArticuloId { get; set; }

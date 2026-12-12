@@ -14,7 +14,7 @@ namespace SistemaTienda.DTO
         public string? NumeroLote { get; set; }
         public string? Codigo { get; set; }
         public string Descripcion { get; set; } = null!;
-        public int Cantidad { get; set; }
+        public decimal Cantidad { get; set; }
         public decimal ValorCompra { get; set; }
         public decimal ValorVenta { get; set; }
         public decimal ValorTotal { get; set; }

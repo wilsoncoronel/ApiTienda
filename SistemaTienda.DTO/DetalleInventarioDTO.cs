@@ -16,7 +16,7 @@ namespace SistemaTienda.DTO
 
         public int IdTransaccionInventario { get; set; }
 
-        public int Cantidad { get; set; }
+        public decimal Cantidad { get; set; }
 
         public decimal PrecioCompra { get; set; }
 

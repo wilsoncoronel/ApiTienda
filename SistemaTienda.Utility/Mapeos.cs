@@ -163,7 +163,7 @@ namespace SistemaTienda.Utility
                 Lote = loteTb.NumeroLote,
                 Codigo = loteTb.Codigo,
                 Descripcion = descripcion,
-                Cantidad = (int)loteTb.StockDisponible,
+                Cantidad = loteTb.StockDisponible,
                 ValorCompra = valorCompra,
                 ValorVenta = valorVenta,
                 ValorTotal = valorCompra * loteTb.StockDisponible,

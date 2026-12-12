@@ -192,12 +192,36 @@ namespace SistemaTienda.BLL.Servicios
         {
             decimal cantidadRestante = detalle.Cantidad;
 
-            var lotes = await _tiendaDbContext.TbInvLotes
-                .Where(l => l.IdDetalleCompraNavigation.IdArticuloNavigation.Id  == detalle.IdArticulo)
-                .OrderBy(l => l.FechaExpiracion.HasValue ? 0 : 1)
-                .ThenBy(l => l.FechaExpiracion)
-                .ThenBy(l => l.FechaIngreso)
+            var esPerecible = await _tiendaDbContext.TbComArticulos
+                .AsNoTracking()
+                .Where(a => a.Id == detalle.IdArticulo)
+                .Select(a => a.Perecible)
+                .FirstOrDefaultAsync();
+
+            var idsTransReversion = await _tiendaDbContext.TbInvTransacciones
+                .Where(t => t.Nombre.ToLower().Contains("reversion compra"))
+                .Select(t => t.Id)
                 .ToListAsync();
+
+            var consultaLotes = _tiendaDbContext.TbInvLotes
+                .Where(l => l.IdDetalleCompraNavigation.IdArticulo == detalle.IdArticulo
+                    && l.Estado
+                    && !idsTransReversion.Contains(l.IdMovimientoNavigation.IdTransaccionInventario));
+
+            // Perecible: FEFO (lotes con expiración primero); no perecible: FIFO por fecha de ingreso
+            var lotes = esPerecible
+                ? await consultaLotes
+                    .OrderBy(l => l.FechaExpiracion.HasValue ? 0 : 1)
+                    .ThenBy(l => l.FechaExpiracion)
+                    .ThenBy(l => l.FechaIngreso)
+                    .ThenBy(l => l.Id)
+                    .ToListAsync()
+                : await consultaLotes
+                    .OrderBy(l => l.FechaIngreso)
+                    .ThenBy(l => l.Id)
+                    .ToListAsync();
+
+            TbInvLote? ultimoLoteConsumido = null;
 
             // Consumir stock positivo primero
             foreach (var lote in lotes)
@@ -208,13 +232,14 @@ namespace SistemaTienda.BLL.Servicios
                 if (disponible <= 0) continue;
 
                 decimal consumir = Math.Min(cantidadRestante, disponible);
+                ultimoLoteConsumido = lote;
 
                 var consumo = new TbInvConsumoLote
                 {
                     IdMovimiento = movimiento.Id,
                     IdDetalleVenta = detalle.Id,
                     IdLote = lote.Id,
-                    Cantidad = (int)Math.Round(consumir),
+                    Cantidad = consumir,
                     PrecioUnitario = lote.CostoUnitario,
                     Estado = true
                 };
@@ -226,10 +251,10 @@ namespace SistemaTienda.BLL.Servicios
                 cantidadRestante -= consumir;
             }
 
-            // Si queda cantidad y permitimos consumo parcial, aplicar restante en el primer lote FEFO (puede quedar negativo)
+            // Si queda cantidad, la venta se mantiene y el faltante deja el último lote consumido (o el primero) en negativo
             if (cantidadRestante > 0 && lotes.Any())
             {
-                var primerLote = lotes.First();
+                var primerLote = ultimoLoteConsumido ?? lotes.First();
                 var consumoRestante = cantidadRestante;
 
                 var consumo = new TbInvConsumoLote
@@ -237,7 +262,7 @@ namespace SistemaTienda.BLL.Servicios
                     IdMovimiento = movimiento.Id,
                     IdDetalleVenta = detalle.Id,
                     IdLote = primerLote.Id,
-                    Cantidad = (int)Math.Round(consumoRestante),
+                    Cantidad = consumoRestante,
                     PrecioUnitario = primerLote.CostoUnitario,
                     Estado = true
                 };
