@@ -290,6 +290,11 @@ public partial class TiendaDbContext : DbContext
                 .HasForeignKey(d => d.IdTipoDevolucion)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_TbComDevolucionCompra_TbComTipoDevolucionCompra");
+
+            entity.HasOne(d => d.IdUsuarioCreadorNavigation).WithMany(p => p.TbComDevolucionCompras)
+                .HasForeignKey(d => d.IdUsuarioCreador)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_TbComDevolucionCompra_TbSisUsuarios");
         });
 
         modelBuilder.Entity<TbComEstadosCompra>(entity =>

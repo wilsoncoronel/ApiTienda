@@ -11,6 +11,8 @@ public partial class TbComDevolucionCompra
 
     public int IdProveedor { get; set; }
 
+    public int IdUsuarioCreador { get; set; }
+
     public DateTime FechaCreacion { get; set; }
 
     public DateTime? FechaReversion { get; set; }
@@ -22,6 +24,8 @@ public partial class TbComDevolucionCompra
     public virtual TbComProveedores IdProveedorNavigation { get; set; } = null!;
 
     public virtual TbComTipoDevolucionCompra IdTipoDevolucionNavigation { get; set; } = null!;
+
+    public virtual TbSisUsuario IdUsuarioCreadorNavigation { get; set; } = null!;
 
     public virtual TbComCreditoProveedor? TbComCreditoProveedor { get; set; }
 
