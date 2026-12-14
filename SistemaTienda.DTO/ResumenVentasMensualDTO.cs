@@ -10,7 +10,7 @@ namespace SistemaTienda.DTO
     {
         public DateOnly FechaVenta { get; set; }
         public ArticuloMinDTO Articulo { get; set; }
-        public int CantidadVendida { get; set; }
+        public decimal CantidadVendida { get; set; }
         public decimal ValorVenta { get; set; }
         public decimal ValorCompra { get; set; }
         public decimal UtilidadBruta { get; set; }

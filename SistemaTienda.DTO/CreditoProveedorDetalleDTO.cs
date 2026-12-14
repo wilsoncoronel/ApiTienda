@@ -6,7 +6,7 @@ public class CreditoProveedorDetalleDTO
     public int IdArticulo { get; set; }
     public ArticuloMinDTO ArticuloDTO { get; set; }
     public string Descripcion { get; set; } = string.Empty;
-    public int Cantidad { get; set; }
+    public decimal Cantidad { get; set; }
     public decimal ValorCompra { get; set; }
     public decimal Subtotal { get; set; }
     public decimal Impuestos { get; set; }

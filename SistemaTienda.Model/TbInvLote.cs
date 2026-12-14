@@ -11,7 +11,7 @@ public partial class TbInvLote
 
     public int IdDetalleCompra { get; set; }
 
-    public string NumeroLote { get; set; } = null!;
+    public string? NumeroLote { get; set; }
 
     public string? Codigo { get; set; }
 

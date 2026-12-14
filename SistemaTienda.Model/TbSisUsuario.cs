@@ -23,6 +23,8 @@ public partial class TbSisUsuario
 
     public virtual ICollection<TbComArticulo> TbComArticulos { get; set; } = new List<TbComArticulo>();
 
+    public virtual ICollection<TbComDevolucionCompra> TbComDevolucionCompras { get; set; } = new List<TbComDevolucionCompra>();
+
     public virtual ICollection<TbCompra> TbCompras { get; set; } = new List<TbCompra>();
 
     public virtual ICollection<TbInvAjusteInventario> TbInvAjusteInventarios { get; set; } = new List<TbInvAjusteInventario>();

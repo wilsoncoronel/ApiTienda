@@ -20,6 +20,7 @@ namespace SistemaTienda.Utility
             {
                 IdTipoDevolucion = dto.IdTipoDevolucion,
                 IdProveedor = dto.IdProveedor,
+                IdUsuarioCreador = dto.IdUsuarioCreador,
                 FechaCreacion = dto.FechaCreacion == default ? System.DateTime.Now : dto.FechaCreacion,
                 Estado = dto.Estado,
                 Motivo = dto.Motivo ?? string.Empty

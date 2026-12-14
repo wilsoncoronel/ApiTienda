@@ -13,7 +13,7 @@ public partial class TbComDetalleDevolucionCompra
 
     public decimal Valor { get; set; }
 
-    public int Cantidad { get; set; }
+    public decimal Cantidad { get; set; }
 
     public bool Estado { get; set; }
 

@@ -15,6 +15,7 @@ namespace SistemaTienda.DTO
         public int Estado { get; set; }
         public string Motivo { get; set; } = string.Empty;
         public int IdProveedor { get; set; }
+        public int IdUsuarioCreador { get; set; }
         public ProveedorDTO ProveedorDTO { get; set; } = null!;
         public List<DetalleDevolucionCompraDTO> Detalles { get; set; } = new();
     }

@@ -17,7 +17,7 @@ public partial class TbComDetallesCompra
 
     public string Descripcion { get; set; } = null!;
 
-    public int Cantidad { get; set; }
+    public decimal Cantidad { get; set; }
 
     public decimal ValorCompra { get; set; }
 
