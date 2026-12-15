@@ -379,6 +379,7 @@ namespace SistemaTienda.BLL.Servicios
                 Nombre = t.Nombre
             }).ToList();
         }
+
         public async Task<List<DevolucionCompraDTO>> ListarDevolucionesFechas(DateOnly fechaInicio, DateOnly fechaFin)
         {
             if (fechaInicio > fechaFin)

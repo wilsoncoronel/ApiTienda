@@ -775,7 +775,6 @@ C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\bin\Debug\net9.0\bu
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\bin\Debug\net9.0\build\Debug\net9.0\SistemaTienda.API.runtimeconfig.json
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\bin\Debug\net9.0\build\Debug\net9.0\SistemaTienda.API.staticwebassets.endpoints.json
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\bin\Debug\net9.0\build\Debug\net9.0\SistemaTienda.API.staticwebassets.runtime.json
-C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\bin\Debug\net9.0\SistemaTienda.API.runtimeconfig.dev.json
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
@@ -788,3 +787,4 @@ C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\co
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\compressed\ptgoe3021r-{0}-7pqaz2rmq9-7pqaz2rmq9.gz
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\compressed\koa60hb50h-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
 C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\compressed\q9kvtcbn4x-{0}-s4lgjzma9z-s4lgjzma9z.gz
+C:\Users\DOOMSLAYER\source\repos\ApiTienda\SistemaTienda.API\obj\Debug\net9.0\staticwebassets.upToDateCheck.txt
