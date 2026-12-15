@@ -1,5 +1,45 @@
 [
   {
+    "ContainingType": "SistemaTienda.API.Controllers.AlertasInventarioController",
+    "Method": "Caducados",
+    "RelativePath": "api/AlertasInventario/Caducados",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "SistemaTienda.API.Controllers.AlertasInventarioController",
+    "Method": "ProximosACaducar",
+    "RelativePath": "api/AlertasInventario/ProximosACaducar",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "SistemaTienda.API.Controllers.AlertasInventarioController",
+    "Method": "Resumen",
+    "RelativePath": "api/AlertasInventario/Resumen",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "SistemaTienda.API.Controllers.AlertasInventarioController",
+    "Method": "StockBajo",
+    "RelativePath": "api/AlertasInventario/StockBajo",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "SistemaTienda.API.Controllers.ArticuloController",
     "Method": "CargarListaImpuestosArticuloId",
     "RelativePath": "api/Articulo/CargarListaImpuestosArticulo",

@@ -13,6 +13,54 @@ All endpoints return a JSON response in the following format:
 
 ---
 
+## AlertasInventarioController
+
+Las alertas se calculan en cada solicitud y no modifican el inventario.
+La fecha actual es la fecha local del servidor.
+
+| Método | Ruta | Contenido de `Value` |
+|--------|------|----------------------|
+| GET | `/api/AlertasInventario/Resumen` | `ResumenAlertasInventarioDTO` |
+| GET | `/api/AlertasInventario/StockBajo` | `List<AlertaStockDTO>` |
+| GET | `/api/AlertasInventario/ProximosACaducar` | `List<AlertaCaducidadDTO>` |
+| GET | `/api/AlertasInventario/Caducados` | `List<AlertaCaducidadDTO>` |
+
+El stock bajo suma los saldos decimales, incluidos los negativos y los de lotes
+caducados, de los lotes activos no reversados de artículos activos y visibles.
+Solo se incluyen artículos con al menos un lote elegible y saldo total menor o
+igual a 6. Las alertas de caducidad requieren saldo positivo y fecha de
+expiración: el período de aviso comienza un mes calendario antes de la fecha
+de cada lote y termina el día de expiración, ambos inclusive. Los lotes
+caducados se muestran por separado y sus días restantes son negativos.
+
+Una respuesta de resumen puede tener este formato (los nombres JSON siguen la
+configuración predeterminada de ASP.NET Core):
+
+```json
+{
+  "status": true,
+  "value": {
+    "totalStockBajo": 1,
+    "totalProximosACaducar": 1,
+    "totalCaducados": 0,
+    "stockBajo": [
+      { "idArticulo": 1, "nombreArticulo": "Artículo", "stockDisponible": 3.5, "stockMinimo": 6 }
+    ],
+    "proximosACaducar": [
+      { "idArticulo": 1, "nombreArticulo": "Artículo", "idLote": 2, "numeroLote": "L-2", "cantidadDisponible": 3.5, "fechaExpiracion": "2027-01-15", "diasRestantes": 0 }
+    ],
+    "caducados": []
+  },
+  "msg": "Resumen de alertas cargado con exito."
+}
+```
+
+Los totales cuentan registros, no unidades. Cuando no existen alertas, se
+devuelven listas vacías y totales en cero. Los errores siguen el formato y los
+códigos del middleware global.
+
+---
+
 ## ArticuloController
 
 ### GET /api/Articulo/CargarListaTiposArticulos

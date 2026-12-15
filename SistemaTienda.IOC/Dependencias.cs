@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SistemaTienda.BLL.Servicios;
@@ -28,6 +28,9 @@ namespace SistemaTienda.IOC
             services.AddTransient<IMapeoPersona, MapeoPersona>();
             services.AddTransient<ILogginService, LogginService>();
             services.AddTransient<IInventarioService, InventarioService>();
+            services.AddSingleton(TimeProvider.System);
+            services.AddTransient<IAlertasInventarioRepository, AlertasInventarioRepository>();
+            services.AddTransient<IAlertasInventarioService, AlertasInventarioService>();
             services.AddTransient<IAjusteInventarioService, AjusteInventarioService>();
             services.AddTransient<ITipoArticuloService, TipoArticuloService>();
             services.AddTransient<IImpuestoArticuloService, ImpuestoArticuloService>();
